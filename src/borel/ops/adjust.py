@@ -37,6 +37,7 @@ def _apply_lut(channel: np.ndarray, lut: np.ndarray) -> np.ndarray:
         Param("contrast", "Contrast", "int", 0, -100, 100),
     ],
     hint="Shifts overall exposure and pivots contrast around middle grey.",
+    sample={"brightness": 25, "contrast": 30}
 )
 def brightness_contrast(buf, brightness=0, contrast=0):
     rgb = buf[..., :3]
@@ -62,6 +63,7 @@ def brightness_contrast(buf, brightness=0, contrast=0):
         Param("blue", "Blue", "float", 1.0, 0.1, 5.0, 0.01, 2),
         Param("link", "Link channels", "bool", True),
     ],
+    sample={"red": 0.7, "green": 0.7, "blue": 0.7}
 )
 def gamma(buf, red=1.0, green=1.0, blue=1.0, link=True):
     if link:
@@ -86,6 +88,7 @@ def gamma(buf, red=1.0, green=1.0, blue=1.0, link=True):
         Param("out_white", "Output white", "float", 1.0, 0.0, 1.0, 0.001, 3),
     ],
     hint="Remaps the black point, white point and midtone gamma.",
+    sample={"in_black": 0.06, "in_gamma": 1.3, "in_white": 0.93}
 )
 def levels(buf, channel="RGB", in_black=0.0, in_gamma=1.0, in_white=1.0,
            out_black=0.0, out_white=1.0):
@@ -140,6 +143,7 @@ def curve_lut(points, strength: float = 1.0) -> np.ndarray:
         Param("strength", "Strength", "int", 100, 0, 100, suffix="%"),
     ],
     hint="Freeform tone mapping, per channel or on all three together.",
+    sample={"rgb": ((0.0, 0.0), (0.25, 0.16), (0.75, 0.84), (1.0, 1.0))},
 )
 def curves(buf, rgb=((0, 0), (1, 1)), red=((0, 0), (1, 1)), green=((0, 0), (1, 1)),
            blue=((0, 0), (1, 1)), strength=100):
@@ -165,6 +169,7 @@ def curves(buf, rgb=((0, 0), (1, 1)), red=((0, 0), (1, 1)), green=((0, 0), (1, 1
         Param("highlight", "Highlight", "int", 0, -100, 100),
     ],
     hint="Three-zone tonal control with overlapping, feathered zones.",
+    sample={"shadow": 30, "midtone": 10, "highlight": -25}
 )
 def highlight_midtone_shadow(buf, shadow=0, midtone=0, highlight=0):
     if not (shadow or midtone or highlight):
@@ -248,6 +253,7 @@ def histogram_equalize(buf, strength=100):
               hint="Local contrast in the midtones; negative softens."),
     ],
     hint="Shadow recovery and local contrast, the two staples of raw-style editing.",
+    sample={"fill_light": 40, "clarity": 35}
 )
 def fill_light_clarity(buf, fill_light=0, clarity=0):
     out = buf
@@ -348,6 +354,7 @@ def backlighting(buf, strength=30):
         Param("strength", "Strength", "int", 100, 0, 100, suffix="%"),
     ],
     hint="Neutralises a colour cast by adapting the image's white point.",
+    sample={"temperature": 4600, "tint": 5}
 )
 def white_balance(buf, temperature=6500, tint=0, strength=100):
     if (temperature == 6500 and tint == 0) or strength <= 0:
@@ -400,6 +407,7 @@ def auto_color_balance(buf, strength=100):
         Param("yellow_blue", "Yellow / Blue", "int", 0, -100, 100),
         Param("preserve_luminance", "Preserve luminance", "bool", True),
     ],
+    sample={"yellow_blue": -35, "cyan_red": 20}
 )
 def color_balance(buf, zone="Midtones", cyan_red=0, magenta_green=0, yellow_blue=0,
                   preserve_luminance=True):
@@ -430,6 +438,7 @@ def color_balance(buf, zone="Midtones", cyan_red=0, magenta_green=0, yellow_blue
         Param("green", "Green", "int", 0, -100, 100, suffix="%"),
         Param("blue", "Blue", "int", 0, -100, 100, suffix="%"),
     ],
+    sample={"red": 25, "green": 0, "blue": -20}
 )
 def red_green_blue(buf, red=0, green=0, blue=0):
     out = buf.copy()
@@ -452,6 +461,7 @@ def red_green_blue(buf, red=0, green=0, blue=0):
         Param("constant", "Constant", "int", 0, -100, 100, suffix="%"),
         Param("monochrome", "Monochrome", "bool", False),
     ],
+    sample={"monochrome": True, "red": 60, "green": 50, "blue": -10}
 )
 def channel_mixer(buf, output="Red", red=100, green=0, blue=0, constant=0,
                   monochrome=False):
@@ -479,6 +489,7 @@ def channel_mixer(buf, output="Red", red=100, green=0, blue=0, constant=0,
     ],
     hint="Shifts hue, saturation and lightness, optionally only within one "
          "band of colours.",
+    sample={"saturation": 45, "hue": 10}
 )
 def hsl(buf, band="Master", hue=0, saturation=0, lightness=0, colorize=False):
     if not (hue or saturation or lightness or colorize):
@@ -530,6 +541,7 @@ def _band_weight(h: np.ndarray, s: np.ndarray, band: str) -> np.ndarray:
     menu=("Adjust", "Hue and Saturation", "Vibrancy"),
     params=[Param("amount", "Vibrancy", "int", 0, -100, 100)],
     hint="Saturates muted colours more than vivid ones, and protects skin tones.",
+    sample={"amount": 60}
 )
 def vibrancy(buf, amount=0):
     if not amount:
@@ -629,6 +641,7 @@ def posterize(buf, levels=8):
         Param("white_balance_strength", "White balance", "int", 0, 0, 100),
     ],
     hint="The suggested settings come from analysing the image; adjust and apply.",
+    sample={"brightness": 15, "shadows": 25, "highlights": 15, "saturation": 20, "focus": 25, "white_balance_strength": 50}
 )
 def smart_photo_fix(buf, brightness=0, shadows=0, highlights=0, saturation=0,
                     focus=0, white_balance_strength=0):

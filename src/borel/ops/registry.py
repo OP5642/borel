@@ -46,9 +46,21 @@ class AdjustmentSpec:
     #: slider dialog will not do (Curves, Levels, ...).
     dialog: str = ""
     hint: str = ""
+    #: Settings that show what this adjustment does, for the Effect Browser.
+    #: Many adjustments sit at "change nothing" by default - that is right for
+    #: the dialog, where you start from the picture as it is, but it would
+    #: make the browser a wall of identical thumbnails.  Only the adjustments
+    #: that need it declare one.
+    sample: dict = field(default_factory=dict)
 
     def defaults(self) -> dict[str, Any]:
         return {p.name: p.default for p in self.params}
+
+    def sample_params(self) -> dict[str, Any]:
+        """What to show this adjustment doing in the Effect Browser."""
+        values = self.defaults()
+        values.update(self.sample)
+        return values
 
 
 REGISTRY: dict[str, AdjustmentSpec] = {}
@@ -61,13 +73,14 @@ def register(spec: AdjustmentSpec) -> AdjustmentSpec:
 
 def adjustment(name: str, label: str, params: list[Param] | None = None,
                menu: tuple[str, ...] = (), layerable: bool = True,
-               dialog: str = "", hint: str = ""):
+               dialog: str = "", hint: str = "", sample: dict | None = None):
     """Decorator registering a function as an adjustment."""
 
     def wrap(func):
         register(AdjustmentSpec(name=name, label=label, func=func,
                                 params=params or [], menu=menu,
-                                layerable=layerable, dialog=dialog, hint=hint))
+                                layerable=layerable, dialog=dialog, hint=hint,
+                                sample=dict(sample or {})))
         return func
 
     return wrap

@@ -200,6 +200,7 @@ def _radial_remap(buf: np.ndarray, coeff_fn, method=Resample.BICUBIC) -> np.ndar
     params=[Param("strength", "Strength", "float", 0.0, -1.0, 1.0, 0.01, 2,
                   hint="Positive pulls bulging edges straight.")],
     layerable=False,
+    sample={"strength": 0.35}
 )
 def barrel_distortion(buf, strength=0.0):
     if abs(strength) < 1e-4:
@@ -213,6 +214,7 @@ def barrel_distortion(buf, strength=0.0):
     menu=("Adjust", "Lens Correction", "Pincushion Distortion Correction"),
     params=[Param("strength", "Strength", "float", 0.0, -1.0, 1.0, 0.01, 2)],
     layerable=False,
+    sample={"strength": 0.35}
 )
 def pincushion_distortion(buf, strength=0.0):
     return barrel_distortion(buf, strength=-float(strength))
@@ -223,6 +225,7 @@ def pincushion_distortion(buf, strength=0.0):
     menu=("Adjust", "Lens Correction", "Fisheye Distortion Correction"),
     params=[Param("field_of_view", "Field of view", "float", 0.0, 0.0, 1.5, 0.01, 2)],
     layerable=False,
+    sample={"field_of_view": 0.6}
 )
 def fisheye_distortion(buf, field_of_view=0.0):
     if field_of_view < 1e-4:
@@ -245,6 +248,7 @@ def fisheye_distortion(buf, field_of_view=0.0):
         Param("blue_yellow", "Blue / Yellow", "float", 0.0, -5.0, 5.0, 0.05, 2),
     ],
     layerable=False,
+    sample={"red_cyan": 1.2, "blue_yellow": -0.8}
 )
 def chromatic_aberration(buf, red_cyan=0.0, blue_yellow=0.0):
     if abs(red_cyan) < 1e-4 and abs(blue_yellow) < 1e-4:
@@ -272,6 +276,7 @@ def chromatic_aberration(buf, red_cyan=0.0, blue_yellow=0.0):
               hint="Positive brightens the corners; negative adds a vignette."),
         Param("midpoint", "Midpoint", "int", 50, 0, 100),
     ],
+    sample={"amount": 60, "midpoint": 50}
 )
 def vignette_correction(buf, amount=0, midpoint=50):
     if not amount:

@@ -7,11 +7,11 @@ from pathlib import Path
 import numpy as np
 from PySide6.QtCore import QPoint, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup, QColor, QKeySequence
-from PySide6.QtWidgets import (QApplication, QColorDialog, QComboBox, QDockWidget,
-                               QFileDialog, QHBoxLayout, QLabel, QMainWindow,
-                               QMenu, QMessageBox, QPushButton, QSizePolicy,
-                               QStackedWidget, QTabBar, QToolBar, QToolButton,
-                               QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QColorDialog, QComboBox, QDialog,
+                               QDockWidget, QFileDialog, QHBoxLayout, QLabel,
+                               QMainWindow, QMenu, QMessageBox, QPushButton,
+                               QSizePolicy, QStackedWidget, QTabBar, QToolBar,
+                               QToolButton, QVBoxLayout, QWidget)
 
 from ..app import APP_NAME, VERSION, PresetStore, Preferences
 from ..color.profiles import ColorSettings, DisplayTransform
@@ -29,7 +29,7 @@ from . import icons
 from . import theme as theme_mod
 from . import tools as tool_registry
 from .canvas import Canvas
-from .dialogs import dialog_class
+from .dialogs import EffectBrowser, dialog_class
 from .palettes.histogram import HistogramPalette
 from .palettes.history import HistoryPalette
 from .palettes.layers import LayersPalette
@@ -236,6 +236,9 @@ class MainWindow(QMainWindow):
         self.act_flip_v = a("Flip Vertically", lambda: self.flip(False, True), "", "flip_v")
 
         self.act_add_layer = a("New &Raster Layer", self.add_raster_layer, "Ctrl+Shift+N")
+        self.act_effects = a("&Effect Browser\u2026", self.open_effect_browser,
+                             "Shift+E", "image",
+                             tip="Try every effect on your own picture, side by side")
         self.act_add_vector = a("New &Vector Layer",
                                 lambda: self.add_vector_layer(), "Ctrl+Alt+V", "shape")
         self.act_to_raster = a("Convert to Raster Layer", self.convert_to_raster,
@@ -326,6 +329,8 @@ class MainWindow(QMainWindow):
         image_menu.addAction(self.act_flip_v)
 
         self.adjust_menu = bar.addMenu("&Adjust")
+        self.adjust_menu.addAction(self.act_effects)
+        self.adjust_menu.addSeparator()
         self._build_adjust_menu(self.adjust_menu, "Adjust")
 
         layers_menu = bar.addMenu("&Layers")
@@ -720,7 +725,7 @@ class MainWindow(QMainWindow):
         from .dialogs.simple import NewImageDialog
 
         dialog = NewImageDialog(self)
-        if dialog.exec() != dialog.Accepted:
+        if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         width, height, color, dpi = dialog.result_values()
         doc = Document.blank(width, height, color)
@@ -901,6 +906,30 @@ class MainWindow(QMainWindow):
 
     # ========================================================= adjustments
 
+    def open_effect_browser(self) -> None:
+        """Show every effect rendered on the current picture, and apply the pick."""
+        doc = self.document
+        if doc is None:
+            return
+        layer = doc.active_layer
+        if not isinstance(layer, RasterLayer):
+            self.show_status("The Effect Browser needs a raster layer. "
+                             "Pick one in the Layers palette.")
+            return
+
+        browser = EffectBrowser(self, layer.pixels, parent=self)
+        if browser.exec() != QDialog.DialogCode.Accepted or not browser.result:
+            return
+        op, values, modify = browser.result
+        if modify:
+            # "Modify" hands over to the effect's own dialog, starting from
+            # the settings the thumbnail was showing.
+            self.run_adjustment(op, params=values)
+            return
+        spec = registry.get(op)
+        if spec is not None:
+            self._apply_adjustment_to_layer(spec, layer, values)
+
     def run_adjustment(self, name: str, params: dict | None = None) -> None:
         """Open an adjustment's dialog and apply the result to the active layer."""
         doc = self.document
@@ -922,7 +951,7 @@ class MainWindow(QMainWindow):
         last = self.presets.get(name, "__last__")
         dialog = dialog_class(spec.dialog)(self, spec, source,
                                            params or last, parent=self)
-        if dialog.exec() == dialog.Accepted:
+        if dialog.exec() == QDialog.DialogCode.Accepted:
             values = dialog.result_params()
             self.presets.put(name, "__last__", values)
             self._apply_adjustment_to_layer(spec, layer, values)
@@ -954,7 +983,7 @@ class MainWindow(QMainWindow):
         if doc is None or spec is None:
             return
         dialog = dialog_class(spec.dialog)(self, spec, doc.composite(), parent=self)
-        if dialog.exec() != dialog.Accepted:
+        if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         values = dialog.result_params()
         layer = AdjustmentLayer(name=spec.label, op=name, params=values)
@@ -972,7 +1001,7 @@ class MainWindow(QMainWindow):
         below = doc._composite_list(doc.layers[:index]) if index > 0 else doc.composite()
         dialog = dialog_class(spec.dialog)(self, spec, below, dict(layer.params),
                                            parent=self)
-        if dialog.exec() != dialog.Accepted:
+        if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         old = dict(layer.params)
         new = dialog.result_params()
@@ -1624,7 +1653,7 @@ class MainWindow(QMainWindow):
         if doc is None:
             return
         dialog = ResizeDialog(self, doc)
-        if dialog.exec() != dialog.Accepted:
+        if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         width, height, method = dialog.result_values()
         self._replace_all_layers(
@@ -1638,7 +1667,7 @@ class MainWindow(QMainWindow):
         if doc is None:
             return
         dialog = CanvasSizeDialog(self, doc)
-        if dialog.exec() != dialog.Accepted:
+        if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         width, height, anchor = dialog.result_values()
         self._replace_all_layers(
@@ -1907,6 +1936,8 @@ class MainWindow(QMainWindow):
         self.act_add_vector.setEnabled(has_doc)
         is_vector = bool(doc and isinstance(doc.active_layer, VectorLayer))
         self.act_to_raster.setEnabled(is_vector)
+        self.act_effects.setEnabled(
+            bool(doc and isinstance(doc.active_layer, RasterLayer)))
         has_object = self.selected_object()[1] is not None
         for action in (self.act_obj_front, self.act_obj_forward, self.act_obj_backward,
                        self.act_obj_back, self.act_obj_duplicate, self.act_obj_delete):
@@ -2015,7 +2046,7 @@ class MainWindow(QMainWindow):
         from .dialogs.simple import PreferencesDialog
 
         dialog = PreferencesDialog(self)
-        if dialog.exec() != dialog.Accepted:
+        if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         dialog.apply_to(self)
         self.prefs.save()

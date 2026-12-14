@@ -1,5 +1,6 @@
 """Dialog lookup: a spec names its dialog class, or gets the generic one."""
 from .base import AdjustmentDialog, ParamControls, PreviewPane   # noqa: F401
+from .effects import EffectBrowser                               # noqa: F401
 from .curves import CurvesDialog                                 # noqa: F401
 from .levels import LevelsDialog                                 # noqa: F401
 
