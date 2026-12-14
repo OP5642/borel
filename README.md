@@ -45,8 +45,16 @@ when you want to paint on them.
 **Tools** — pan, zoom, dropper, move, rectangle/ellipse/freehand/smart-edge
 selection, magic wand, crop with composition guides, straighten, perspective
 correction, paint brush, airbrush, eraser, flood fill, clone, scratch remover,
-lighten/darken, soften/sharpen, makeover, red-eye removal, text, shape, line and
-pick.
+lighten/darken, soften/sharpen, makeover, red-eye removal, text, shape, line,
+pick, warp brush and mesh warp.
+
+**Distortion** — a warp brush that pushes, expands, contracts, twirls and
+roughens the picture under the cursor, with an Iron out mode that eases an area
+back towards how it started however many strokes ago it was moved. A mesh warp
+lays a grid of handles over the image and reshapes it smoothly as you drag them,
+previewing as you go and resampling once at full quality when you apply. Both
+work through a displacement field and sample the original pixels once, so a long
+session does not soften the image the way repeated resampling would.
 
 **Elsewhere** — before/after preview dialogs with presets, a histogram with
 clipping warnings, an overview palette, full undo history, and Batch Process for
@@ -92,6 +100,7 @@ installed from a software centre.
 | `Ctrl+A` / `Ctrl+D` | Select all / none |
 | `Enter` / `Esc` | Apply / cancel the active tool |
 | `T` / `G` / `K` | Text / shape / pick tool |
+| `W` | Warp brush / mesh warp |
 | `Ctrl+Alt+V` | New vector layer |
 | `Ctrl+Shift+Up` / `Down` | Bring an object to the front / send it to the back |
 | Arrow keys | Nudge the selected object, ten pixels with `Shift` |

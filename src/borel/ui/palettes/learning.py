@@ -99,6 +99,30 @@ TOPICS: dict[str, tuple[str, str]] = {
         "Arrow keys nudge by one pixel, <b>Shift</b> and an arrow by ten, and "
         "<b>Delete</b> removes the object. Double-click text to edit the words.",
     ),
+    "warp_brush": (
+        "Warp Brush",
+        "Pushes the picture around as if it were still wet. <b>Push</b> drags "
+        "whatever is under the brush along with it; <b>Expand</b> and "
+        "<b>Contract</b> swell or pinch an area; the two <b>Twirl</b> modes "
+        "spin it.<br><br>"
+        "<b>Iron out</b> is the way back: brush over anywhere you went too far "
+        "and it eases towards how it started. <b>Strength</b> governs how much "
+        "each pass moves, so several gentle passes give you more control than "
+        "one hard one. Each stroke is a single undo step.",
+    ),
+    "mesh_warp": (
+        "Mesh Warp",
+        "Lays a grid of handles over the picture. Drag any handle and the "
+        "image stretches to follow it, smoothly, with the rest of the grid "
+        "going along. <b>Shift</b> holds a handle to one axis.<br><br>"
+        "Use <b>Columns</b> and <b>Rows</b> for how fine the control should "
+        "be — changing either starts a fresh grid. A handle will stop "
+        "before it is dragged past its neighbours, because the picture would "
+        "fold over itself; to move further, drag the handles around it too, "
+        "or add more of them.<br><br>"
+        "While you drag you are looking at a quick preview. Press <b>Enter</b> "
+        "or <b>Apply</b> for the full-quality version, or <b>Esc</b> to drop it.",
+    ),
     "scratch_remover": (
         "Scratch Remover",
         "Drag a box along a scratch, hair or power line. Borel fills the box from "

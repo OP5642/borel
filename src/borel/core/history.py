@@ -116,6 +116,11 @@ class History:
     def can_redo(self) -> bool:
         return bool(self._redo)
 
+    def last(self) -> "Command | None":
+        """The most recent command, or None. Lets a tool tell whether its own
+        last edit is still the newest thing that happened."""
+        return self._undo[-1] if self._undo else None
+
     def undo_label(self) -> str:
         return self._undo[-1].label if self._undo else ""
 
