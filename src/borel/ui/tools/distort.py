@@ -29,7 +29,7 @@ class WarpBrushTool(Tool):
     name = "warp_brush"
     label = "Warp Brush"
     icon = "warp"
-    shortcut = "W"
+    shortcut = "V"
     group = "distort"
     hint = ("Push the picture around as if it were wet paint. "
             "Iron out brings an area back towards how it started.")
@@ -211,7 +211,7 @@ class MeshWarpTool(Tool):
     name = "mesh_warp"
     label = "Mesh Warp"
     icon = "mesh"
-    shortcut = "W"
+    shortcut = "V"
     group = "distort"
     hint = ("Drag the grid handles to reshape the picture, then press Enter. "
             "Shift keeps a handle on one axis.")
