@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Borel application mark: an aperture of six blades around an open centre. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4a4e"/>
+      <stop offset="1" stop-color="#2a2a2c"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="24" fill="url(#body)"/>
+  <g transform="translate(64,64)">
+    <polygon points="0,-40 34.6,-20 34.6,20 0,40 -34.6,20 -34.6,-20"
+             fill="none" stroke="#e4e4e6" stroke-width="5" stroke-linejoin="round"/>
+    <g stroke="#2f7fd1" stroke-width="4" stroke-linecap="round">
+      <line x1="0" y1="0" x2="30" y2="0"/>
+      <line x1="0" y1="0" x2="15" y2="26"/>
+      <line x1="0" y1="0" x2="-15" y2="26"/>
+      <line x1="0" y1="0" x2="-30" y2="0"/>
+      <line x1="0" y1="0" x2="-15" y2="-26"/>
+      <line x1="0" y1="0" x2="15" y2="-26"/>
+    </g>
+    <circle cx="0" cy="0" r="7" fill="#e4e4e6"/>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Borel
+GenericName=Photo Editor
+Comment=Edit and retouch photographs
+Exec=borel %F
+Icon=org.borel.Borel
+Terminal=false
+Categories=Graphics;Photography;RasterGraphics;2DGraphics;
+MimeType=image/jpeg;image/png;image/tiff;image/webp;image/bmp;image/x-borel;
+StartupNotify=true
+StartupWMClass=borel
+Keywords=photo;image;editor;retouch;raster;

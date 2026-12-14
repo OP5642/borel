@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# Run Borel from this checkout using its own virtualenv.
+set -eu
+here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+venv="$here/.venv"
+if [ ! -x "$venv/bin/python" ]; then
+  echo "Setting up Borel's virtualenv (first run only)..." >&2
+  python3 -m venv "$venv"
+  "$venv/bin/pip" install --quiet --upgrade pip
+  "$venv/bin/pip" install --quiet -e "$here"
+fi
+exec "$venv/bin/python" -m borel "$@"
