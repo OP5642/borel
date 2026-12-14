@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Description of Borel for software centres: GNOME Software, KDE Discover,
+     Linux Mint's Software Manager and the Flathub website all read this. -->
+<component type="desktop-application">
+  <id>org.borel.Borel</id>
+
+  <name>Borel</name>
+  <summary>Edit and retouch photographs</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <developer id="org.borel">
+    <name>The Borel contributors</name>
+  </developer>
+
+  <description>
+    <p>
+      Borel is a photo editor laid out the way Corel PaintShop Pro is: the same
+      tool palette down one side, the same Adjust and Effects menus, the same
+      Layers, Histogram and Materials palettes docked around the canvas.
+    </p>
+    <p>
+      It is for working on photographs rather than drawing from scratch —
+      correcting exposure and colour, retouching blemishes, straightening
+      horizons, building an image up in layers, adding text and shapes, and
+      running the same recipe over a whole folder of files.
+    </p>
+    <p>Among what it can do:</p>
+    <ul>
+      <li>Forty-six adjustments and effects, every one of them previewable, and an Effect Browser that renders all of them onto your own picture so you can choose by eye</li>
+      <li>Layers with blend modes, masks, groups and non-destructive adjustment layers</li>
+      <li>Selections by rectangle, ellipse, freehand, magic wand and colour range, with feathering and edge refinement</li>
+      <li>Clone, heal, scratch remover, dodge, burn, smudge and red-eye tools</li>
+      <li>Text and vector shapes that stay editable, with fills, strokes and rotation</li>
+      <li>A warp brush and a mesh warp for reshaping what is in the frame</li>
+      <li>Batch processing, so one set of corrections can be applied to many files at once</li>
+    </ul>
+    <p>
+      Everything is computed in 32-bit floating point with ICC colour
+      management, so a long chain of adjustments does not band or posterise.
+      Borel never connects to the network.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">org.borel.Borel.desktop</launchable>
+
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/borel-editor/borel/main/docs/workspace.png</image>
+      <caption>The workspace, with the tool palette, the canvas and the docked palettes</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/borel-editor/borel/main/docs/effect-browser.png</image>
+      <caption>The Effect Browser, showing every adjustment applied to your own photograph</caption>
+    </screenshot>
+  </screenshots>
+
+  <categories>
+    <category>Graphics</category>
+    <category>Photography</category>
+    <category>RasterGraphics</category>
+  </categories>
+
+  <keywords>
+    <keyword>photo</keyword>
+    <keyword>image</keyword>
+    <keyword>editor</keyword>
+    <keyword>retouch</keyword>
+    <keyword>raster</keyword>
+  </keywords>
+
+  <url type="homepage">https://github.com/borel-editor/borel</url>
+  <url type="bugtracker">https://github.com/borel-editor/borel/issues</url>
+  <url type="vcs-browser">https://github.com/borel-editor/borel</url>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#aecbea</color>
+    <color type="primary" scheme_preference="dark">#2f4257</color>
+  </branding>
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+
+  <requires>
+    <display_length compare="ge">1024</display_length>
+  </requires>
+
+  <!-- Nothing in Borel is age-restricted; it has no network access at all. -->
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.1.0" date="2026-12-14">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

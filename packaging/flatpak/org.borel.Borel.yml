@@ -1,0 +1,108 @@
+# Flatpak build for Borel.
+#
+# A Flatpak is a single, self-contained package that installs and runs the same
+# way on every Linux distribution -- Mint, Ubuntu, Fedora, Arch -- without
+# needing Python, Qt or anything else set up beforehand.
+#
+# To build and install it locally:
+#
+#     flatpak install flathub org.flatpak.Builder
+#     flatpak run org.flatpak.Builder --force-clean --user --install \
+#         build-dir packaging/flatpak/org.borel.Borel.yml
+#
+# run from the top of the source tree.  Then: flatpak run org.borel.Borel
+#
+# The build has no network access, so every dependency is named below with a
+# checksum.  The Python ones live in python-deps.yml, which pin-wheels.py
+# generates; nothing else here needs regenerating.
+id: org.borel.Borel
+
+# The plain freedesktop runtime rather than a Qt one: the PySide6 wheel brings
+# its own copy of Qt, so adding a Qt runtime would only mean two of them.
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+
+command: borel
+
+finish-args:
+  # Draw on Wayland where it exists, X11 where it does not.
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  # Hardware acceleration for the canvas.
+  - --device=dri
+  # A photo editor has to reach the pictures wherever they are kept -- on an
+  # external drive, a scratch disk, a network mount -- and batch processing
+  # writes a whole folder of results back out.  The same grant that GIMP,
+  # Krita and darktable ask for, and for the same reason.
+  - --filesystem=host
+  # Deliberately absent: --share=network.  Borel never goes online, and this
+  # is how that promise is kept rather than merely stated.
+
+modules:
+  # numpy, scipy, Pillow, OpenCV, tifffile, and PySide6 with Qt inside it.
+  - python-deps.yml
+
+  # The PySide6 wheel carries the whole of Qt, most of which Borel's interface
+  # never loads: it is built from Qt Widgets and touches none of the QML and
+  # Quick stack, Qt Designer, or Qt's own translations of its standard
+  # dialogs.  Dropping those, and the test suites that ship inside NumPy and
+  # SciPy, takes about 150 MB off what people have to download.
+  - name: trim-unused-qt
+    buildsystem: simple
+    build-commands:
+      - |
+        set -eu
+        site=$(echo ${FLATPAK_DEST}/lib/python3*/site-packages)
+        qt="$site/PySide6"
+        rm -rf "$qt/Qt/qml" "$qt/Qt/metatypes" "$qt/Qt/translations"
+        rm -rf "$qt/Qt/plugins/qmltooling" "$qt/Qt/plugins/designer"
+        rm -f "$qt"/Qt/lib/libQt6Quick*.so* "$qt"/Qt/lib/libQt6Qml*.so* \
+              "$qt"/Qt/lib/libQt6Designer*.so* "$qt"/Qt/lib/libQt6LabsStyleKit*.so*
+        rm -f "$qt"/QtQuick*.abi3.so "$qt"/QtQml*.abi3.so "$qt"/QtDesigner*.abi3.so
+        find "$site" -type d -name tests -prune -exec rm -rf {} +
+        # If any of this were in fact needed, importing the modules Borel uses
+        # would now fail -- so check here rather than on somebody's desktop.
+        PYTHONPATH="$site" python3 -c \
+            "import PySide6.QtWidgets, PySide6.QtGui, PySide6.QtCore"
+        PYTHONPATH="$site" python3 -c "import numpy, scipy.interpolate, cv2, PIL, tifffile"
+
+  - name: borel
+    buildsystem: simple
+    build-commands:
+      # --no-deps: everything is already installed by python-deps, and pip
+      # must not try to reach PyPI, which it could not do here anyway.
+      - >-
+        pip3 install --verbose --no-index --no-deps --no-build-isolation
+        --prefix=${FLATPAK_DEST} .
+      - install -Dm644 packaging/org.borel.Borel.desktop
+        ${FLATPAK_DEST}/share/applications/org.borel.Borel.desktop
+      - install -Dm644 packaging/flatpak/org.borel.Borel.metainfo.xml
+        ${FLATPAK_DEST}/share/metainfo/org.borel.Borel.metainfo.xml
+      - install -Dm644 packaging/org.borel.Borel.xml
+        ${FLATPAK_DEST}/share/mime/packages/org.borel.Borel.xml
+      - install -Dm644 assets/org.borel.Borel.svg
+        ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/org.borel.Borel.svg
+    sources:
+      # The working tree, so that a build here packages exactly what you have
+      # in front of you.  A submission to Flathub would replace this with a
+      # git source pinned to a release tag, which is the same manifest
+      # otherwise.
+      - type: dir
+        path: ../..
+        skip:
+          - .git
+          - .venv
+          - build
+          - build-dir
+          - .flatpak-builder
+          - .pytest_cache
+          - dist
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/man
+  - '*.a'
+  - '*.la'

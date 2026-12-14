@@ -39,7 +39,44 @@ colours in the file.
 
 ## Running it
 
-Borel needs **Python 3.11 or newer**. Everything else it installs for itself.
+### As a Flatpak
+
+This is the way to install Borel if you simply want to use it. A Flatpak
+carries Python, Qt and everything else inside it, so it runs the same on Mint,
+Ubuntu, Fedora, Debian or Arch and needs nothing set up beforehand.
+
+Borel is not on Flathub yet, so for now you build the package from a clone of
+this repository. It takes a few minutes, and the build tools it downloads the
+first time need about 3 GB:
+
+```bash
+flatpak install flathub org.flatpak.Builder
+flatpak run org.flatpak.Builder --force-clean --user --install \
+    build-dir packaging/flatpak/org.borel.Borel.yml
+```
+
+Then start it with `flatpak run org.borel.Borel`, or from your application
+menu, where it now appears like any other program — and in the "Open With"
+list for pictures, as the default for `.borel` files. Once Borel is published,
+all of the above becomes `flatpak install flathub org.borel.Borel`, and on
+Mint it will show up in the Software Manager, which installs and updates it
+without the terminal.
+
+The installed package is about 500 MB, most of which is Qt and the numerical
+libraries.
+
+The Flatpak is sandboxed. It is given access to your files, because a photo
+editor has to be, but it is given **no network access at all** — Borel has no
+use for it, and the sandbox is where that promise is enforced rather than
+merely made.
+
+Your settings live in `~/.var/app/org.borel.Borel/config/borel/` rather than
+`~/.config/borel/` when Borel runs this way.
+
+### From the source tree
+
+Useful if you want to change Borel, or to run it alongside a Flatpak copy.
+Borel needs **Python 3.11 or newer**; everything else it installs for itself.
 
 ```bash
 git clone <this repository> borel
@@ -63,7 +100,7 @@ This has been developed on Arch and is tested to run the same way on Linux
 Mint 22. On a distribution that ships an older Python, install a newer one
 first; on Mint, `python3 --version` should already report 3.12.
 
-### Installing it as a package instead
+### As an ordinary Python package
 
 ```bash
 pip install .
@@ -329,6 +366,9 @@ Borel follows the usual Linux conventions and keeps nothing anywhere else:
 - `~/.local/share/borel/` — application data
 - `~/.cache/borel/` — thumbnails and other things safe to delete
 
+Installed as a Flatpak, those three sit under `~/.var/app/org.borel.Borel/`
+instead, as `config/borel/`, `data/borel/` and `cache/borel/`.
+
 ---
 
 ## For developers
@@ -340,6 +380,7 @@ src/borel/color/     ICC profile handling and display transforms
 src/borel/fileio/    opening and saving, including the layered .borel format
 src/borel/ui/        the workspace: canvas, palettes, dialogs, tools, theme
 src/borel/scripting/ batch recipes
+packaging/           desktop entry, MIME type, and the Flatpak manifest
 tests/               the test suite
 ```
 
@@ -362,6 +403,15 @@ working space, which is what makes Curves, Levels and the histogram behave the
 way a photographer expects. Operations that are only correct in linear light —
 resizing, blurring, exposure — convert explicitly and convert back. The contract
 is written down in `src/borel/core/pixels.py`, and it is the first thing to read.
+
+**Packaging.** `packaging/flatpak/org.borel.Borel.yml` is the whole Flatpak
+build. A Flatpak build has no network access, so every dependency is listed in
+`python-deps.yml` as an exact wheel with a checksum; `pin-wheels.py` beside it
+regenerates that list from PyPI when a dependency should move. `tests/
+test_packaging.py` checks that the packaging files and the program still agree
+with each other — the application id, the version shown in software centres,
+the window class, and that nothing in `pyproject.toml` is missing from the
+Flatpak.
 
 All icons and artwork are original to this project.
 

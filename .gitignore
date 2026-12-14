@@ -13,3 +13,9 @@ dist/
 .vscode/
 .idea/
 *.swp
+
+# Flatpak build
+.flatpak-builder/
+build-dir/
+repo/
+*.flatpak

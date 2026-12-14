@@ -9,5 +9,5 @@ Terminal=false
 Categories=Graphics;Photography;RasterGraphics;2DGraphics;
 MimeType=image/jpeg;image/png;image/tiff;image/webp;image/bmp;image/x-borel;
 StartupNotify=true
-StartupWMClass=borel
+StartupWMClass=org.borel.Borel
 Keywords=photo;image;editor;retouch;raster;
