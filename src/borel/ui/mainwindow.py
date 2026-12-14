@@ -18,7 +18,8 @@ from ..color.profiles import ColorSettings, DisplayTransform
 from ..core import pixels as px
 from ..core.document import Document
 from ..core.history import CallbackCommand, CompoundCommand, History, PixelPatch
-from ..core.layer import AdjustmentLayer, GroupLayer, LayerMask, RasterLayer
+from ..core.layer import (AdjustmentLayer, GroupLayer, LayerMask, RasterLayer,
+                          VectorLayer)
 from ..core.selection import SelectionMode
 from ..fileio import images as fileio
 from ..ops import adjust as adjust_ops
@@ -235,6 +236,22 @@ class MainWindow(QMainWindow):
         self.act_flip_v = a("Flip Vertically", lambda: self.flip(False, True), "", "flip_v")
 
         self.act_add_layer = a("New &Raster Layer", self.add_raster_layer, "Ctrl+Shift+N")
+        self.act_add_vector = a("New &Vector Layer",
+                                lambda: self.add_vector_layer(), "Ctrl+Alt+V", "shape")
+        self.act_to_raster = a("Convert to Raster Layer", self.convert_to_raster,
+                               tip="Turns text and shapes into pixels, so brushes "
+                                   "and adjustments can work on them")
+
+        self.act_obj_front = a("Bring to &Front", lambda: self.reorder_object("front"),
+                               "Ctrl+Shift+Up")
+        self.act_obj_forward = a("Bring Forward", lambda: self.reorder_object("forward"),
+                                 "Ctrl+Up")
+        self.act_obj_backward = a("Send Backward", lambda: self.reorder_object("backward"),
+                                  "Ctrl+Down")
+        self.act_obj_back = a("Send to &Back", lambda: self.reorder_object("back"),
+                              "Ctrl+Shift+Down")
+        self.act_obj_duplicate = a("&Duplicate Object", self.duplicate_object)
+        self.act_obj_delete = a("Delete Object", self.delete_object)
         self.act_add_group = a("New Layer &Group", self.add_layer_group)
         self.act_duplicate = a("&Duplicate Layer", self.duplicate_layer, "Ctrl+Shift+D")
         self.act_delete_layer = a("De&lete Layer", self.delete_layer)
@@ -313,6 +330,7 @@ class MainWindow(QMainWindow):
 
         layers_menu = bar.addMenu("&Layers")
         layers_menu.addAction(self.act_add_layer)
+        layers_menu.addAction(self.act_add_vector)
         self.adjustment_layer_menu = layers_menu.addMenu("New &Adjustment Layer")
         self._build_adjustment_layer_menu()
         layers_menu.addAction(self.act_add_group)
@@ -324,8 +342,25 @@ class MainWindow(QMainWindow):
         mask_menu.addAction(self.act_mask_from_sel)
         mask_menu.addAction(self.act_delete_mask)
         layers_menu.addSeparator()
+        layers_menu.addAction(self.act_to_raster)
         layers_menu.addAction(self.act_merge_down)
         layers_menu.addAction(self.act_flatten)
+
+        objects_menu = bar.addMenu("&Objects")
+        objects_menu.addAction(self.act_obj_front)
+        objects_menu.addAction(self.act_obj_forward)
+        objects_menu.addAction(self.act_obj_backward)
+        objects_menu.addAction(self.act_obj_back)
+        objects_menu.addSeparator()
+        align_menu = objects_menu.addMenu("&Align to Canvas")
+        for label, how in (("Left", "left"), ("Centre", "centre"), ("Right", "right"),
+                           ("Top", "top"), ("Middle", "middle"), ("Bottom", "bottom")):
+            action = align_menu.addAction(label)
+            action.triggered.connect(lambda _c, h=how: self.align_object(h))
+        objects_menu.addSeparator()
+        objects_menu.addAction(self.act_obj_duplicate)
+        objects_menu.addAction(self.act_obj_delete)
+        self.objects_menu = objects_menu
 
         sel_menu = bar.addMenu("&Selections")
         sel_menu.addAction(self.act_select_all)
@@ -1030,6 +1065,177 @@ class MainWindow(QMainWindow):
         layer = RasterLayer.transparent(doc.width, doc.height, name)
         self._push_layer_command(layer, "New Raster Layer")
 
+    def add_vector_layer(self):
+        """Add an empty vector layer, make it active and return it.
+
+        The text and shape tools call this when they need somewhere to put a
+        new object, so it has to hand the layer back.
+        """
+        doc = self.document
+        if doc is None:
+            return None
+        count = sum(1 for l in doc.layers if isinstance(l, VectorLayer)) + 1
+        layer = VectorLayer(name=f"Vector {count}", width=doc.width, height=doc.height)
+        self._push_layer_command(layer, "New Vector Layer")
+        return layer
+
+    def convert_to_raster(self) -> None:
+        """Replace a vector layer with its rendered pixels."""
+        doc = self.document
+        if doc is None:
+            return
+        index = doc.active_index
+        layer = doc.active_layer
+        if not isinstance(layer, VectorLayer):
+            self.show_status("Select a vector layer to convert.")
+            return
+        rendered = RasterLayer.from_image(layer.render(doc.width, doc.height).copy(),
+                                          name=layer.name)
+        rendered.opacity = layer.opacity
+        rendered.blend_mode = layer.blend_mode
+        rendered.visible = layer.visible
+        rendered.mask = layer.mask.copy() if layer.mask else None
+
+        def do():
+            doc.layers[index] = rendered
+            doc.touch()
+
+        def undo():
+            doc.layers[index] = layer
+            doc.touch()
+
+        self.history.push(CallbackCommand(do, undo, label="Convert to Raster Layer"))
+        self.refresh_all()
+
+    # --- vector objects, acted on through the Pick tool ------------------
+
+    def _pick_tool(self):
+        from .tools.vector import PickTool
+
+        tool = self.canvas.tool if self.canvas is not None else None
+        if isinstance(tool, PickTool):
+            return tool
+        return None
+
+    def selected_object(self):
+        """The object the Pick tool has selected, with its layer."""
+        tool = self._pick_tool()
+        if tool is None or tool.selected is None:
+            return None, None
+        return tool._layer, tool.selected
+
+    def _require_object(self):
+        layer, obj = self.selected_object()
+        if obj is None:
+            self.show_status("Select an object first with the Pick tool.")
+            return None, None
+        return layer, obj
+
+    def reorder_object(self, where: str) -> None:
+        layer, obj = self._require_object()
+        if obj is None or layer is None:
+            return
+        objects = layer.objects
+        old = objects.index(obj)
+        if where == "front":
+            new = len(objects) - 1
+        elif where == "back":
+            new = 0
+        elif where == "forward":
+            new = min(old + 1, len(objects) - 1)
+        else:
+            new = max(old - 1, 0)
+        if new == old:
+            return
+        doc = self.document
+
+        def move(src, dst):
+            item = objects.pop(src)
+            objects.insert(dst, item)
+            layer.invalidate()
+            doc.touch()
+
+        self.history.push(CallbackCommand(lambda: move(old, new),
+                                          lambda: move(new, old),
+                                          label="Reorder Object"))
+        self.refresh_canvas()
+
+    def align_object(self, how: str) -> None:
+        from ..core import vector as vec
+
+        layer, obj = self._require_object()
+        if obj is None or layer is None:
+            return
+        doc = self.document
+        rect = obj.bounds()
+        dx = dy = 0.0
+        if how == "left":
+            dx = -rect.left()
+        elif how == "right":
+            dx = doc.width - rect.right()
+        elif how == "centre":
+            dx = (doc.width - rect.width()) / 2.0 - rect.left()
+        elif how == "top":
+            dy = -rect.top()
+        elif how == "bottom":
+            dy = doc.height - rect.bottom()
+        elif how == "middle":
+            dy = (doc.height - rect.height()) / 2.0 - rect.top()
+        if abs(dx) < 1e-6 and abs(dy) < 1e-6:
+            return
+        before = vec.snapshot_object(obj)
+        obj.move_by(dx, dy)
+        after = vec.snapshot_object(obj)
+
+        def do():
+            vec.restore_object(obj, after)
+            layer.invalidate()
+            doc.touch()
+
+        def undo():
+            vec.restore_object(obj, before)
+            layer.invalidate()
+            doc.touch()
+
+        self.history.push(CallbackCommand(do, undo, label="Align Object"), run=False)
+        layer.invalidate()
+        doc.touch()
+        self.refresh_canvas()
+
+    def duplicate_object(self) -> None:
+        layer, obj = self._require_object()
+        if obj is None or layer is None:
+            return
+        doc = self.document
+        copy = obj.copy()
+        copy.move_by(12.0, 12.0)
+
+        def do():
+            layer.objects.append(copy)
+            layer.invalidate()
+            doc.touch()
+
+        def undo():
+            if copy in layer.objects:
+                layer.objects.remove(copy)
+            layer.invalidate()
+            doc.touch()
+
+        self.history.push(CallbackCommand(do, undo, label="Duplicate Object"))
+        tool = self._pick_tool()
+        if tool is not None:
+            tool.select(layer, copy)
+        self.refresh_canvas()
+
+    def delete_object(self) -> None:
+        layer, obj = self._require_object()
+        if obj is None or layer is None:
+            return
+        tool = self._pick_tool()
+        if tool is not None:
+            tool.remove_object(layer, obj)
+            tool.select(None, None)
+
     def add_layer_group(self) -> None:
         doc = self.document
         if doc is None:
@@ -1546,12 +1752,34 @@ class MainWindow(QMainWindow):
                 [p for p in tool.params
                  if p.kind in ("int", "float", "bool", "choice")], tool.options)
             controls.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Preferred)
+            if hasattr(tool, "options_changed"):
+                controls.changed.connect(tool.options_changed)
+            self.tool_options_controls = controls
             self.options_layout.addWidget(controls)
         self.options_layout.addStretch(1)
         self._tool_action_host = QWidget()
         action_layout = QHBoxLayout(self._tool_action_host)
         action_layout.setContentsMargins(0, 0, 0, 0)
         self.options_layout.addWidget(self._tool_action_host)
+
+    def refresh_actions(self) -> None:
+        """Re-evaluate which menu entries apply, after something changed that
+        the document itself does not know about, such as which object is
+        selected."""
+        self._update_actions()
+
+    def refresh_tool_options(self) -> None:
+        """Push a tool's option values back into the Tool Options bar, for when
+        selecting an object should show that object's settings."""
+        controls = getattr(self, "tool_options_controls", None)
+        tool = self.canvas.tool if self.canvas is not None else None
+        if controls is not None and tool is not None:
+            controls.set_values(dict(tool.options))
+
+    def set_text_editing(self, editing: bool) -> None:
+        """While text is being typed, Delete belongs to the text, not the image."""
+        self.act_clear.setEnabled(not editing and bool(
+            self.document and self.document.selection.active))
 
     def set_tool_action_buttons(self, buttons) -> None:
         """Apply/Cancel buttons for tools that stage a change, such as Crop."""
@@ -1676,6 +1904,13 @@ class MainWindow(QMainWindow):
         for action in (self.act_feather, self.act_expand, self.act_contract):
             action.setEnabled(has_selection)
         self.act_delete_layer.setEnabled(bool(doc and len(doc.layers) > 1))
+        self.act_add_vector.setEnabled(has_doc)
+        is_vector = bool(doc and isinstance(doc.active_layer, VectorLayer))
+        self.act_to_raster.setEnabled(is_vector)
+        has_object = self.selected_object()[1] is not None
+        for action in (self.act_obj_front, self.act_obj_forward, self.act_obj_backward,
+                       self.act_obj_back, self.act_obj_duplicate, self.act_obj_delete):
+            action.setEnabled(has_object)
         self.act_delete_mask.setEnabled(
             bool(doc and doc.active_layer is not None and doc.active_layer.mask))
 
@@ -1765,7 +2000,8 @@ class MainWindow(QMainWindow):
                  (self.act_crop_sel, "crop"), (self.act_rot_left, "rotate_left"),
                  (self.act_rot_right, "rotate_right"), (self.act_flip_h, "flip_h"),
                  (self.act_flip_v, "flip_v"), (self.act_resize, "image"),
-                 (self.act_prefs, "settings"), (self.act_batch, "batch"))
+                 (self.act_prefs, "settings"), (self.act_batch, "batch"),
+                 (self.act_add_vector, "shape"))
         for action, glyph in pairs:
             action.setIcon(icons.icon(glyph, 20))
         for slot, group in enumerate(tool_registry.TOOL_LAYOUT):

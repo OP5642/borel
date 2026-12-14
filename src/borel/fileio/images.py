@@ -15,7 +15,8 @@ from PIL import Image, ImageOps
 from ..core import pixels as px
 from ..core.blend import BlendMode
 from ..core.document import Document
-from ..core.layer import AdjustmentLayer, GroupLayer, Layer, LayerMask, RasterLayer
+from ..core.layer import (AdjustmentLayer, GroupLayer, Layer, LayerMask,
+                          RasterLayer, VectorLayer)
 
 Image.MAX_IMAGE_PIXELS = None       # photographers open big panoramas
 
@@ -272,6 +273,10 @@ def _layer_to_json(layer: Layer, store, prefix: str) -> dict:
     elif isinstance(layer, AdjustmentLayer):
         entry["op"] = layer.op
         entry["params"] = _jsonable(layer.params)
+    elif isinstance(layer, VectorLayer):
+        from ..core.vector import object_to_dict
+
+        entry["objects"] = [object_to_dict(o) for o in layer.objects]
     elif isinstance(layer, GroupLayer):
         entry["expanded"] = layer.expanded
         entry["children"] = [
@@ -343,6 +348,11 @@ def _layer_from_json(entry: dict, fetch, prefix: str) -> Layer:
     if kind == "adjustment":
         layer: Layer = AdjustmentLayer(op=entry.get("op", ""),
                                        params=entry.get("params", {}), **common)
+    elif kind == "vector":
+        from ..core.vector import object_from_dict
+
+        objects = [object_from_dict(d) for d in entry.get("objects", [])]
+        layer = VectorLayer(objects=[o for o in objects if o is not None], **common)
     elif kind == "group":
         layer = GroupLayer(
             children=[_layer_from_json(c, fetch, f"{prefix}/c{i}")

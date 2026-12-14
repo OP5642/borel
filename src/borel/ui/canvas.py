@@ -432,12 +432,15 @@ class Canvas(QAbstractScrollArea):
         event.accept()
 
     def keyPressEvent(self, event):
+        # The tool gets first refusal: while text is being typed, a space is a
+        # space rather than a request to pan.
+        if self.tool is not None and self.tool.key_press(self, event):
+            event.accept()
+            return
         if event.key() == Qt.Key_Space and not event.isAutoRepeat():
             self._space_held = True
             self.viewport().setCursor(Qt.OpenHandCursor)
             event.accept()
-            return
-        if self.tool is not None and self.tool.key_press(self, event):
             return
         super().keyPressEvent(event)
 

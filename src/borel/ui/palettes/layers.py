@@ -10,7 +10,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QLabel
 
 from ...core import pixels as px
 from ...core.blend import BLEND_ORDER, BlendMode
-from ...core.layer import AdjustmentLayer, GroupLayer, RasterLayer
+from ...core.layer import (AdjustmentLayer, GroupLayer, RasterLayer,
+                           VectorLayer)
 from .. import icons
 from .. import theme as theme_mod
 
@@ -24,6 +25,8 @@ def layer_thumbnail(layer, doc, size: int = THUMB) -> QPixmap:
     buf: np.ndarray | None = None
     if isinstance(layer, RasterLayer):
         buf = layer.pixels
+    elif isinstance(layer, VectorLayer):
+        buf = layer.render(doc.width, doc.height) if layer.objects else None
     elif isinstance(layer, GroupLayer) and layer.children:
         buf = doc._composite_list(layer.children)
 
@@ -130,6 +133,8 @@ def _describe(layer) -> str:
         return f"Adjustment layer: {spec.label if spec else layer.op}"
     if isinstance(layer, GroupLayer):
         return f"Group of {len(layer.children)} layer(s)"
+    if isinstance(layer, VectorLayer):
+        return f"Vector layer: {len(layer.objects)} object(s)"
     return "Raster layer"
 
 
@@ -190,6 +195,7 @@ class LayersPalette(QWidget):
         buttons.setSpacing(2)
         for glyph, tip, slot in (
             ("plus", "New raster layer", lambda: self.app.add_raster_layer()),
+            ("shape", "New vector layer", lambda: self.app.add_vector_layer()),
             ("settings", "New adjustment layer", lambda: self.app.new_adjustment_layer_menu()),
             ("folder", "New layer group", lambda: self.app.add_layer_group()),
             ("copy", "Duplicate layer", lambda: self.app.duplicate_layer()),

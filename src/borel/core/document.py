@@ -8,7 +8,7 @@ import numpy as np
 
 from . import pixels as px
 from .blend import BlendMode, blend_rgb
-from .layer import AdjustmentLayer, GroupLayer, Layer, RasterLayer
+from .layer import AdjustmentLayer, GroupLayer, Layer, RasterLayer, VectorLayer
 from .selection import Selection
 
 
@@ -141,6 +141,8 @@ class Document:
                 return base + (layer.op, tuple(sorted((k, _hashable(v)) for k, v in layer.params.items())))
             if isinstance(layer, GroupLayer):
                 return base + tuple(key_for(c) for c in layer.children)
+            if isinstance(layer, VectorLayer):
+                return base + (layer.fingerprint(),)
             return base + (id(layer.pixels), layer.pixels.ctypes.data)
 
         return tuple(key_for(l) for l in self.layers)
@@ -172,6 +174,8 @@ class Document:
             if not layer.children:
                 return base
             src = self._composite_list(layer.children)
+        elif isinstance(layer, VectorLayer):
+            src = layer.render(self.width, self.height)
         elif isinstance(layer, AdjustmentLayer):
             src = adjust_ops.apply(layer.op, base, **layer.params)
             # An adjustment covers exactly the pixels it was handed.

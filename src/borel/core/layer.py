@@ -122,6 +122,66 @@ class AdjustmentLayer(Layer):
 
 
 @dataclass
+class VectorLayer(Layer):
+    """A layer of editable text and shapes, rasterised on demand.
+
+    The rendered pixels are cached against a fingerprint of the objects, so
+    repainting the canvas costs nothing until something actually changes.
+    """
+
+    objects: list = field(default_factory=list)
+    width: int = 0
+    height: int = 0
+    kind: str = "vector"
+
+    def __post_init__(self) -> None:
+        self._cache: np.ndarray | None = None
+        self._cache_key: object = None
+
+    def invalidate(self) -> None:
+        self._cache = None
+
+    def fingerprint(self) -> object:
+        from dataclasses import astuple
+
+        try:
+            return tuple(astuple(obj) for obj in self.objects)
+        except Exception:                      # pragma: no cover - defensive
+            return tuple(id(obj) for obj in self.objects)
+
+    def render(self, width: int, height: int) -> np.ndarray:
+        from .vector import render_objects
+
+        key = (width, height, self.fingerprint())
+        cache = getattr(self, "_cache", None)
+        if cache is not None and getattr(self, "_cache_key", None) == key:
+            return cache
+        out = render_objects(self.objects, width, height)
+        self._cache = out
+        self._cache_key = key
+        return out
+
+    def object_by_id(self, object_id: str):
+        for obj in self.objects:
+            if obj.id == object_id:
+                return obj
+        return None
+
+    def copy(self) -> "VectorLayer":
+        return VectorLayer(
+            name=self.name,
+            opacity=self.opacity,
+            blend_mode=self.blend_mode,
+            visible=self.visible,
+            locked=self.locked,
+            mask=self.mask.copy() if self.mask else None,
+            objects=[o.copy() for o in self.objects],
+            width=self.width,
+            height=self.height,
+        )
+
+
+@dataclass
 class GroupLayer(Layer):
     """A nested stack of layers, composited then blended as one."""
 

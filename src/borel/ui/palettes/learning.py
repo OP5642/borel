@@ -67,6 +67,38 @@ TOPICS: dict[str, tuple[str, str]] = {
         "<b>Tonal range</b> to limit the effect to shadows, midtones or highlights "
         "— burning only the highlights is how you bring back a bright sky.",
     ),
+    "text": (
+        "Text",
+        "Click where you want the text and start typing. The foreground colour "
+        "fills it and the background colour outlines it, so set those in the "
+        "Materials palette first.<br><br>"
+        "Everything in the Tool Options bar applies live while you type. "
+        "<b>Esc</b> finishes. The text stays editable: click it again with the "
+        "Text tool, or double-click it with the Pick tool.",
+    ),
+    "shape": (
+        "Shape",
+        "Drag to draw. <b>Shift</b> keeps it regular — a true square or circle "
+        "— and <b>Alt</b> draws outwards from the centre.<br><br>"
+        "<b>Points</b> sets the sides of a polygon or the points of a star, and "
+        "<b>Star depth</b> how far the inner points reach. Shapes stay editable: "
+        "the Pick tool takes over as soon as you let go.",
+    ),
+    "line": (
+        "Line",
+        "Drag for a straight line; <b>Shift</b> snaps it to 45° steps.<br><br>"
+        "Set <b>Type</b> to <b>Polyline</b> to click a run of corners instead, then "
+        "double-click or press <b>Enter</b> to finish. <b>Close the shape</b> joins "
+        "the last point back to the first so it can be filled.",
+    ),
+    "pick": (
+        "Pick",
+        "Selects text and shapes so you can rearrange them. Drag inside an object "
+        "to move it, drag a corner to resize, and drag the green dot above it to "
+        "rotate — <b>Shift</b> snaps rotation to 15° steps.<br><br>"
+        "Arrow keys nudge by one pixel, <b>Shift</b> and an arrow by ten, and "
+        "<b>Delete</b> removes the object. Double-click text to edit the words.",
+    ),
     "scratch_remover": (
         "Scratch Remover",
         "Drag a box along a scratch, hair or power line. Borel fills the box from "

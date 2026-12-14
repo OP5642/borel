@@ -30,13 +30,23 @@ Depth of Field, the noise family including Digital Noise Removal and JPEG
 Artifact Removal, and lens corrections for barrel, pincushion, fisheye,
 chromatic aberration and vignetting.
 
-**Layers** — raster, adjustment and group layers, sixteen blend modes, per-layer
-masks, opacity, drag to reorder, merge down and flatten.
+**Layers** — raster, vector, adjustment and group layers, sixteen blend modes,
+per-layer masks, opacity, drag to reorder, merge down and flatten.
+
+**Text and vector shapes** — text you type straight onto the canvas and can come
+back and re-edit, with a font list, size, bold/italic/underline, alignment, line
+and letter spacing, and a separate fill and outline. Rectangles, rounded
+rectangles, ellipses, triangles, polygons, stars, arrows, lines and polylines,
+each with fill, stroke width, dash pattern, joins and caps. Objects stay
+editable: the Pick tool moves, resizes and rotates them, the Objects menu
+reorders and aligns them, and Convert to Raster Layer turns them into pixels
+when you want to paint on them.
 
 **Tools** — pan, zoom, dropper, move, rectangle/ellipse/freehand/smart-edge
 selection, magic wand, crop with composition guides, straighten, perspective
 correction, paint brush, airbrush, eraser, flood fill, clone, scratch remover,
-lighten/darken, soften/sharpen, makeover and red-eye removal.
+lighten/darken, soften/sharpen, makeover, red-eye removal, text, shape, line and
+pick.
 
 **Elsewhere** — before/after preview dialogs with presets, a histogram with
 clipping warnings, an overview palette, full undo history, and Batch Process for
@@ -81,6 +91,10 @@ installed from a software centre.
 | `Ctrl+Z` / `Ctrl+Y` | Undo / redo |
 | `Ctrl+A` / `Ctrl+D` | Select all / none |
 | `Enter` / `Esc` | Apply / cancel the active tool |
+| `T` / `G` / `K` | Text / shape / pick tool |
+| `Ctrl+Alt+V` | New vector layer |
+| `Ctrl+Shift+Up` / `Down` | Bring an object to the front / send it to the back |
+| Arrow keys | Nudge the selected object, ten pixels with `Shift` |
 
 ## Project layout
 
