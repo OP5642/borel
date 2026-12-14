@@ -47,11 +47,11 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/borel-editor/borel/main/docs/workspace.png</image>
+      <image>https://raw.githubusercontent.com/OP5642/borel/master/docs/workspace.png</image>
       <caption>The workspace, with the tool palette, the canvas and the docked palettes</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/borel-editor/borel/main/docs/effect-browser.png</image>
+      <image>https://raw.githubusercontent.com/OP5642/borel/master/docs/effect-browser.png</image>
       <caption>The Effect Browser, showing every adjustment applied to your own photograph</caption>
     </screenshot>
   </screenshots>
@@ -70,9 +70,9 @@
     <keyword>raster</keyword>
   </keywords>
 
-  <url type="homepage">https://github.com/borel-editor/borel</url>
-  <url type="bugtracker">https://github.com/borel-editor/borel/issues</url>
-  <url type="vcs-browser">https://github.com/borel-editor/borel</url>
+  <url type="homepage">https://github.com/OP5642/borel</url>
+  <url type="bugtracker">https://github.com/OP5642/borel/issues</url>
+  <url type="vcs-browser">https://github.com/OP5642/borel</url>
 
   <branding>
     <color type="primary" scheme_preference="light">#aecbea</color>

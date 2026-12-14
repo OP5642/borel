@@ -96,6 +96,26 @@ def test_metainfo_newest_release_is_the_current_version():
     assert versions[0] == VERSION
 
 
+def test_metainfo_homepage_matches_the_project_homepage():
+    """Software centres link to whatever is here, so a stale address sends
+    people somewhere that is not Borel."""
+    home = re.search(r'<url type="homepage">([^<]+)</url>', metainfo()).group(1)
+    assert home == pyproject()["project"]["urls"]["Homepage"]
+
+
+def test_metainfo_screenshots_live_in_this_repository():
+    """The screenshot files have to exist, and the URLs have to point at the
+    branch they are actually on, or software centres show broken images."""
+    home = pyproject()["project"]["urls"]["Homepage"]
+    owner = home.removeprefix("https://github.com/")
+    for url in re.findall(r"<image>([^<]+)</image>", metainfo()):
+        prefix = f"https://raw.githubusercontent.com/{owner}/"
+        assert url.startswith(prefix), f"{url} is not in this repository"
+        # .../<branch>/<path inside the repository>
+        path = url[len(prefix):].split("/", 1)[1]
+        assert (ROOT / path).is_file(), f"screenshot {path} is missing"
+
+
 def test_metainfo_licence_matches_the_project_licence():
     assert tag(metainfo(), "project_license") == pyproject()["project"]["license"]
 

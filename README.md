@@ -79,7 +79,7 @@ Useful if you want to change Borel, or to run it alongside a Flatpak copy.
 Borel needs **Python 3.11 or newer**; everything else it installs for itself.
 
 ```bash
-git clone <this repository> borel
+git clone https://github.com/OP5642/borel.git
 cd borel
 ./borel
 ```

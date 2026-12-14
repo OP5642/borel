@@ -35,7 +35,9 @@ dev = ["pytest>=7.4"]
 borel = "borel.app:main"
 
 [project.urls]
-Homepage = "https://github.com/borel-editor/borel"
+Homepage = "https://github.com/OP5642/borel"
+Source = "https://github.com/OP5642/borel"
+Issues = "https://github.com/OP5642/borel/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
